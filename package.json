@@ -1,0 +1,44 @@
+{
+  "name": "@mapconductor/js-for-cesium",
+  "version": "0.6.0",
+  "description": "Framework-independent cesium provider core for MapConductor (shared by react-for-cesium and vue-for-cesium)",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    },
+    "./style.css": "./dist/style.css"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format cjs,esm --dts && npm run postbuild",
+    "postbuild": "node -e \"require('fs').copyFileSync(require.resolve('cesium/Build/Cesium/Widgets/widgets.css'), './dist/style.css')\"",
+    "dev": "tsup src/index.ts --format cjs,esm --watch",
+    "clean": "rm -rf dist",
+    "test": "node --test \"test/**/*.test.mjs\""
+  },
+  "keywords": [
+    "maps",
+    "cesium",
+    "typescript"
+  ],
+  "author": "MapConductor",
+  "license": "Apache-2.0",
+  "peerDependencies": {
+    "@mapconductor/js-sdk-core": "^0.5.0"
+  },
+  "dependencies": {
+    "@mapconductor/js-sdk-core": "^0.5.0",
+    "cesium": "^1.146.0"
+  },
+  "devDependencies": {
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.3"
+  }
+}
