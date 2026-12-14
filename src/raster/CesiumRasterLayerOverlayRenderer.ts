@@ -14,13 +14,23 @@ export class CesiumRasterLayerOverlayRenderer implements RasterLayerOverlayRende
   async onAdd(data: RasterLayerAddParams[]): Promise<(ImageryLayer | null)[]> { return this.holder.isDestroyed() ? data.map(() => null) : Promise.all(data.map(({ state }) => state.visible ? this.create(state) : null)); }
   async onChange(data: RasterLayerChangeParams<ImageryLayer>[]): Promise<(ImageryLayer | null)[]> {
     if (this.holder.isDestroyed()) return data.map(() => null);
-    return Promise.all(data.map(async ({ current, prev }) => { this.holder.map.imageryLayers.remove(prev.layer, true); return current.state.visible ? this.create(current.state) : null; }));
+    return Promise.all(data.map(async ({ current, prev }) => {
+      // Forgotten with the layer: onPostProcess raises every layer it remembers, and Cesium
+      // throws for one no longer in the collection, leaving the rest unordered.
+      this.zIndexes.delete(prev.layer);
+      this.holder.map.imageryLayers.remove(prev.layer, true);
+      return current.state.visible ? this.create(current.state) : null;
+    }));
   }
   async onRemove(data: RasterLayerEntity<ImageryLayer>[]): Promise<void> { if (!this.holder.isDestroyed()) data.forEach(item => { this.zIndexes.delete(item.layer); this.holder.map.imageryLayers.remove(item.layer, true); }); }
   async onCameraChanged(_position: MapCameraPosition): Promise<void> {}
   async onPostProcess(): Promise<void> {
     if (this.holder.isDestroyed()) return;
-    [...this.zIndexes.entries()].sort((a, b) => a[1] - b[1]).forEach(([layer]) => this.holder.map.imageryLayers.raiseToTop(layer));
+    const layers = this.holder.map.imageryLayers;
+    [...this.zIndexes.entries()]
+      .filter(([layer]) => layers.contains(layer))
+      .sort((a, b) => a[1] - b[1])
+      .forEach(([layer]) => layers.raiseToTop(layer));
     this.holder.map.scene.requestRender();
   }
   private async create(state: RasterLayerState): Promise<ImageryLayer | null> {
