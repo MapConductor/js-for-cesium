@@ -1,6 +1,6 @@
 {
   "name": "@mapconductor/js-for-cesium",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Framework-independent cesium provider core for MapConductor (shared by react-for-cesium and vue-for-cesium)",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -34,7 +34,7 @@
     "@mapconductor/js-sdk-core": "^0.5.0"
   },
   "dependencies": {
-    "@mapconductor/js-sdk-core": "^0.5.0",
+    "@mapconductor/js-sdk-core": "^0.5.2",
     "cesium": "^1.148.1"
   },
   "devDependencies": {
